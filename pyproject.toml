@@ -33,7 +33,7 @@ package-dir = {"" = "src"}
 where = ["src"]
 
 [tool.setuptools.package-data]
-survey_guard = ["static/*"]
+survey_guard = ["static/*", "demo_pairs.jsonl"]
 
 [tool.pytest.ini_options]
 addopts = "-q --basetemp=.test-tmp -p no:cacheprovider"

@@ -6,7 +6,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from .data import load_pairs
+from .data import DEMO_PAIRS_PATH, app_pairs_path, load_pairs
 from .llm import LlamaCppClient
 from .methods import compare
 from .reviews import append_review
@@ -34,6 +34,7 @@ def health() -> dict:
 
 @app.get("/api/pairs")
 def list_pairs() -> list[dict]:
+    source = app_pairs_path()
     return [
         {
             "id": pair.id,
@@ -43,14 +44,15 @@ def list_pairs() -> list[dict]:
             "year_a": pair.question_a.year,
             "survey_b": pair.question_b.survey_programme,
             "year_b": pair.question_b.year,
+            "demo": source == DEMO_PAIRS_PATH,
         }
-        for pair in load_pairs()
+        for pair in load_pairs(source)
     ]
 
 
 @app.get("/api/pairs/{pair_id}")
 def get_pair(pair_id: str) -> dict:
-    pair = next((item for item in load_pairs() if item.id == pair_id), None)
+    pair = next((item for item in load_pairs(app_pairs_path()) if item.id == pair_id), None)
     if not pair:
         raise HTTPException(status_code=404, detail="Pair not found")
     return pair.model_dump(mode="json")
@@ -77,7 +79,7 @@ def llm_health() -> dict:
 
 @app.post("/api/reviews", response_model=ReviewReceipt, status_code=201)
 def create_review(submission: ReviewSubmission) -> ReviewReceipt:
-    if not any(pair.id == submission.pair_id for pair in load_pairs()):
+    if not any(pair.id == submission.pair_id for pair in load_pairs(app_pairs_path())):
         raise HTTPException(status_code=404, detail="Pair not found")
     return append_review(submission)
 

@@ -3,6 +3,7 @@ import json
 from fastapi.testclient import TestClient
 
 from survey_guard.api import app
+from survey_guard.data import DEMO_PAIRS_PATH
 from survey_guard.reviews import append_review
 from survey_guard.schemas import ReviewSubmission
 
@@ -18,7 +19,7 @@ def submission(pair_id):
                     "model_verdict": "indeterminate",
                     "decision": "reject",
                     "corrected_verdict": "different",
-                    "note": "Worry and seriousness differ.",
+                    "note": "Behaviour and perceived affordability differ.",
                 }
             ],
         }
@@ -45,6 +46,7 @@ def test_review_api_rejects_unknown_pair(tmp_path, monkeypatch):
 def test_review_api_persists_valid_review(tmp_path, monkeypatch, energy_pair):
     target = tmp_path / "reviews.jsonl"
     monkeypatch.setenv("REVIEWS_PATH", str(target))
+    monkeypatch.setenv("PAIRS_PATH", str(DEMO_PAIRS_PATH))
     response = TestClient(app).post(
         "/api/reviews", json=submission(energy_pair.id).model_dump(mode="json")
     )

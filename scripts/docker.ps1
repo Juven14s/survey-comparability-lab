@@ -20,6 +20,7 @@ switch ($Action) {
     'down'  { & $docker compose down }
     'build' { & $docker compose build }
     'logs'  { & $docker compose logs --follow }
-    'test'  { & $docker build --target runtime -t survey-comparability-lab:test .; & $docker run --rm survey-comparability-lab:test python -m survey_guard.cli validate }
+    'test'  { & $docker build --target runtime -t survey-comparability-lab:test . }
 }
+exit $LASTEXITCODE
 

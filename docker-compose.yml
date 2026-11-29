@@ -6,11 +6,11 @@ services:
     environment:
       LLM_BASE_URL: http://llm:8080/v1
       LLM_MODEL: ${QWEN_HF_MODEL:-Qwen/Qwen2.5-3B-Instruct-GGUF:Q4_K_M}
-      PAIRS_PATH: /app/data/processed/pairs.jsonl
       LLM_CACHE_PATH: /app/.cache/llm_responses.sqlite3
       LLM_FEW_SHOT: "1"
       REVIEWS_PATH: /app/data/derived/reviews.jsonl
     volumes:
+      - ./data/processed:/app/data/processed:ro
       - inference-cache:/app/.cache
       - review-data:/app/data/derived
     depends_on:

@@ -1,4 +1,4 @@
-const state = { pairs: [], pair: null, llmAvailable: false, lastResult: null };
+const state = { pairs: [], pair: null, demo: false, llmAvailable: false, lastResult: null };
 const $ = (id) => document.getElementById(id);
 
 const dimensionLabels = {
@@ -26,7 +26,9 @@ function renderQuestion(question, side) {
   $(`meta${side}`).textContent = `${question.survey_programme} · ${question.year.replaceAll("\n", ", ")}`;
   $(`question${side}`).textContent = question.text;
   $(`responses${side}`).innerHTML = optionMarkup(question);
-  $(`source${side}`).href = question.source_url;
+  const source = $(`source${side}`);
+  source.hidden = !question.source_url;
+  if (question.source_url) source.href = question.source_url;
 }
 
 function renderResults(assessments, method, latency) {
@@ -34,9 +36,10 @@ function renderResults(assessments, method, latency) {
   const differences = assessments.filter(item => item.verdict === "different").length;
   const abstentions = assessments.filter(item => item.verdict === "indeterminate").length;
   $("resultSummary").textContent = `${differences} alerte${differences > 1 ? "s" : ""} · ${abstentions} abstention${abstentions > 1 ? "s" : ""}${latency ? ` · ${Math.round(latency)} ms` : ""}`;
+  const labels = state.demo ? { ...provenanceLabels, gold: "Référence de la démo" } : provenanceLabels;
   $("results").innerHTML = assessments.map((item, index) => `
     <article class="result-card" style="animation-delay:${index * 45}ms">
-      <div><span class="dimension-name">${dimensionLabels[item.dimension]}</span><span class="provenance">${provenanceLabels[item.provenance] || method}</span></div>
+      <div><span class="dimension-name">${dimensionLabels[item.dimension]}</span><span class="provenance">${labels[item.provenance] || method}</span></div>
       <span class="verdict ${item.verdict}">${verdictLabels[item.verdict]}</span>
       <p class="explanation">${escapeHtml(item.explanation)}</p>
       <div class="evidence">${(item.evidence || []).map(e => `<div class="quote"><b>${e.side.toUpperCase()}</b> “${escapeHtml(e.quote)}”</div>`).join("") || `<div class="quote">Aucun passage probant — abstention.</div>`}</div>
@@ -79,7 +82,7 @@ async function analyse() {
   const method = $("methodSelect").value;
   if (method === "gold") {
     renderResults(state.pair.gold, method);
-    showNotice("Vue de référence : annotations du corpus pilote, jamais transmises au modèle.");
+    showNotice(state.demo ? "Verdicts préparés pour l’exemple fictif." : "Annotations du corpus pilote, jamais transmises au modèle.");
     return;
   }
   $("analyseButton").disabled = true;
@@ -170,10 +173,15 @@ async function saveReview() {
 
 async function init() {
   const [pairsResponse, healthResponse] = await Promise.all([fetch("/api/pairs"), fetch("/api/llm/health")]);
+  if (!pairsResponse.ok) throw new Error("Impossible de charger le corpus.");
   state.pairs = await pairsResponse.json();
+  if (!state.pairs.length) throw new Error("Le corpus ne contient aucune paire.");
+  state.demo = state.pairs[0].demo;
   const health = await healthResponse.json();
   state.llmAvailable = health.available;
   $("pairCount").textContent = state.pairs.length;
+  $("pairKind").textContent = state.demo ? "paire fictive" : "paires annotées";
+  $("datasetCredit").textContent = state.demo ? "Questions fictives · Démonstration" : "Make it Green! · Infra4NextGen";
   $("llmStatus").classList.add(health.available ? "online" : "offline");
   const model = health.model?.replace(/^Qwen\//, "").replace(/-Instruct-GGUF:Q4_K_M$/, "") || "Qwen";
   $("llmStatus").lastChild.textContent = health.available ? ` ${model} local prêt` : " Qwen local hors ligne";

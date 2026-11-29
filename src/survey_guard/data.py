@@ -8,11 +8,19 @@ from pathlib import Path
 from .schemas import Pair
 
 
+DEMO_PAIRS_PATH = Path(__file__).with_name("demo_pairs.jsonl")
+
+
 def default_pairs_path() -> Path:
     configured = os.getenv("PAIRS_PATH")
     if configured:
         return Path(configured)
     return Path(__file__).resolve().parents[2] / "data" / "processed" / "pairs.jsonl"
+
+
+def app_pairs_path() -> Path:
+    pilot = default_pairs_path()
+    return pilot if os.getenv("PAIRS_PATH") or pilot.is_file() else DEMO_PAIRS_PATH
 
 
 @lru_cache(maxsize=4)

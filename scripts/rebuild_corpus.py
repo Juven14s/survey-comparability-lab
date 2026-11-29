@@ -8,6 +8,7 @@ import shutil
 import sys
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from urllib.error import URLError
 from urllib.request import urlopen
 
 import openpyxl
@@ -89,8 +90,13 @@ def download_workbook(path: Path) -> None:
     with NamedTemporaryFile(dir=path.parent, suffix=".xlsx", delete=False) as temporary:
         candidate = Path(temporary.name)
     try:
-        with urlopen(WORKBOOK_URL, timeout=45) as response, candidate.open("wb") as handle:
-            shutil.copyfileobj(response, handle)
+        try:
+            with urlopen(WORKBOOK_URL, timeout=45) as response, candidate.open("wb") as handle:
+                shutil.copyfileobj(response, handle)
+        except URLError as exc:
+            raise ValueError(
+                f"Download failed ({exc.reason}). Save the official workbook to {path}."
+            ) from exc
         actual = sha256(candidate)
         if actual != EXPECTED_SHA256:
             raise ValueError(
@@ -297,7 +303,10 @@ if __name__ == "__main__":
     parser.add_argument("--download", action="store_true", help="Download the official workbook if missing.")
     args = parser.parse_args()
     if args.download:
-        download_workbook(WORKBOOK)
+        try:
+            download_workbook(WORKBOOK)
+        except ValueError as exc:
+            parser.error(str(exc))
     built = build_pairs()
     dump_pairs(built, OUTPUT)
     test_count = sum(pair.split == "test" for pair in built)

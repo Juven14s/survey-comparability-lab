@@ -57,7 +57,7 @@ def test_llm_requests_schema_constrained_json(energy_pair, tmp_path):
                 "concept": {
                     "verdict": "different",
                     "explanation": "Different judgement.",
-                    "evidence": [{"side": "a", "quote": "how serious"}],
+                    "evidence": [{"side": "a", "quote": "switch off an unused appliance"}],
                 }
             }
         }

@@ -1,4 +1,4 @@
-# Survey Comparability Lab
+# SurveyLens — Survey Comparability Lab
 
 Un prototype reproductible pour repérer les pièges de comparaison entre deux
 questions d’enquêtes européennes sur le climat et l’énergie. L’outil affiche les
@@ -69,18 +69,19 @@ plus rapide. Les résultats v2 du tableau réutilisent le test du pilote.
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e ".[dev]"
-.\.venv\Scripts\python.exe scripts\rebuild_corpus.py --download
 .\.venv\Scripts\python.exe -m pytest
 .\.venv\Scripts\uvicorn.exe survey_guard.api:app --reload
 ```
 
-Ouvrir <http://localhost:8000>. Sans serveur LLM, l’interface bascule vers
-l’annotation de référence ; la méthode « Règles Python » reste entièrement active.
+Ouvrir <http://localhost:8000>. Une paire fictive illustre le fonctionnement dès le
+clonage. Sans serveur LLM, l’interface affiche l’annotation de référence et la
+méthode « Règles Python » reste disponible.
 
 ## Démo complète avec Docker
 
-Docker Desktop doit être lancé. La première exécution reconstruit le corpus depuis
-la source officielle et télécharge le GGUF 3B d’environ 2,1 Go dans un volume Docker.
+Docker Desktop doit être lancé. La première exécution télécharge le GGUF 3B
+d’environ 2,1 Go dans un volume Docker. L’application utilise la paire fictive
+jusqu’à ce que le corpus reconstruit soit disponible dans `data/processed/`.
 
 ```powershell
 .\scripts\docker.ps1 up
@@ -115,15 +116,20 @@ $env:LLM_BASE_URL = 'http://localhost:8080/v1'
 
 ## Reproduire le corpus
 
-Le script télécharge le classeur dans `data/raw/` et vérifie l’empreinte SHA-256
-de l’édition utilisée. Le classeur, le corpus généré et les sorties détaillées
-sont des fichiers locaux. Les liens d’origine et les résultats agrégés restent
-consultables dans le dépôt.
+Le script peut télécharger le classeur dans `data/raw/` et vérifie l’empreinte
+SHA-256 de l’édition utilisée. Le classeur, le corpus généré et les sorties
+détaillées restent en local. Le dépôt contient les résultats agrégés.
 
 ```powershell
 .\.venv\Scripts\python.exe scripts\rebuild_corpus.py --download
 .\.venv\Scripts\survey-guard.exe validate
 ```
+
+Si le téléchargement automatique échoue, récupérer le classeur depuis la page
+[Make it Green!](https://infra4nextgen.com/harmonisationgateway/db_green.html),
+l’enregistrer comme `data/raw/infra4nextgen-variable-database.xlsx` et relancer
+`scripts/rebuild_corpus.py` avec Python. L’application utilise alors les 50 paires
+après redémarrage et `pytest` inclut les tests du corpus pilote.
 
 Le script :
 

@@ -22,12 +22,11 @@ def test_period_difference_requires_explicit_time_on_both_sides(energy_pair):
     assert warnings == ["reference_period_downgraded"]
 
 
-def test_population_difference_requires_explicit_referents_on_both_sides(pairs):
-    ethical = next(pair for pair in pairs if pair.label == "Ethical Product Purchase")
+def test_population_difference_requires_explicit_referents_on_both_sides(energy_pair):
     guarded, warnings = apply_semantic_guardrails(
         [assessment(Dimension.population, Verdict.different)],
-        ethical.question_a,
-        ethical.question_b,
+        energy_pair.question_a,
+        energy_pair.question_b,
     )
     assert guarded[0].verdict == Verdict.indeterminate
     assert warnings == ["population_downgraded"]
@@ -37,7 +36,7 @@ def test_exact_evidence_validation(energy_pair):
     valid = assessment(
         Dimension.concept,
         Verdict.different,
-        [Evidence(side="a", quote="how serious a problem")],
+        [Evidence(side="a", quote="switch off an unused appliance")],
     )
     invalid = assessment(
         Dimension.concept,

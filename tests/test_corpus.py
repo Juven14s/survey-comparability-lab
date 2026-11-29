@@ -28,7 +28,8 @@ def test_test_split_is_grouped_and_nonempty(pairs):
     }
 
 
-def test_energy_price_gold_has_three_expected_warnings(energy_pair):
+def test_energy_price_gold_has_three_expected_warnings(pairs):
+    energy_pair = next(pair for pair in pairs if pair.label == "Energy Prices")
     gold = {item.dimension: item.verdict for item in energy_pair.gold}
     assert gold[Dimension.concept] == Verdict.different
     assert gold[Dimension.scale_direction] == Verdict.different
