@@ -1,0 +1,17 @@
+.git
+.venv
+.pytest_cache
+.pytest-tmp
+.test-tmp
+.cache
+.coverage
+.env
+**/__pycache__
+**/*.egg-info
+models
+outputs
+reports
+data/holdout
+data/derived
+data/raw/*.xlsx
+

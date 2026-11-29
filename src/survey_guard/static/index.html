@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Audit de comparabilité de questions d'enquêtes climat et énergie">
+  <title>SurveyLens — Audit de comparabilité</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="SurveyLens accueil">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>SurveyLens</span>
+    </a>
+    <div class="top-actions">
+      <span id="llmStatus" class="status"><span></span> Vérification du modèle…</span>
+      <a href="/docs" class="ghost-link">API</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <p class="eyebrow">COMPARABILITÉ DES ENQUÊTES</p>
+        <h1>Avant de comparer les chiffres,<br><em>comparons les questions.</em></h1>
+        <p class="lede">Un audit assisté, sourcé et révisable. L’outil signale les écarts&nbsp;; le chercheur garde la décision.</p>
+      </div>
+      <div class="hero-stat" aria-label="Taille du corpus">
+        <strong id="pairCount">50</strong>
+        <span>paires annotées<br>Infra4NextGen</span>
+      </div>
+    </section>
+
+    <section class="control-panel" aria-label="Sélection de la comparaison">
+      <label class="field pair-field">
+        <span>Paire à examiner</span>
+        <select id="pairSelect"></select>
+      </label>
+      <label class="field method-field">
+        <span>Méthode</span>
+        <select id="methodSelect">
+          <option value="hybrid">Hybride · règles + Qwen</option>
+          <option value="llm">Qwen uniquement</option>
+          <option value="rules">Règles Python</option>
+          <option value="gold">Annotation de référence</option>
+        </select>
+      </label>
+      <button id="analyseButton" class="primary-button">
+        <span>Analyser la paire</span><b aria-hidden="true">→</b>
+      </button>
+    </section>
+
+    <div id="notice" class="notice" hidden></div>
+
+    <section id="questions" class="question-grid" aria-live="polite">
+      <article class="question-card" data-side="a">
+        <div class="card-topline">
+          <span class="side-chip">QUESTION A</span>
+          <span id="metaA" class="survey-meta"></span>
+        </div>
+        <p id="questionA" class="question-text"></p>
+        <div id="responsesA" class="response-list"></div>
+        <a id="sourceA" class="source-link" target="_blank" rel="noreferrer">Voir l’instrument source ↗</a>
+      </article>
+      <div class="versus" aria-hidden="true">VS</div>
+      <article class="question-card" data-side="b">
+        <div class="card-topline">
+          <span class="side-chip">QUESTION B</span>
+          <span id="metaB" class="survey-meta"></span>
+        </div>
+        <p id="questionB" class="question-text"></p>
+        <div id="responsesB" class="response-list"></div>
+        <a id="sourceB" class="source-link" target="_blank" rel="noreferrer">Voir l’instrument source ↗</a>
+      </article>
+    </section>
+
+    <section class="results-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">POINTS DE VIGILANCE</p>
+          <h2>Ce qui peut fausser la comparaison</h2>
+        </div>
+        <div class="heading-actions">
+          <div id="resultSummary" class="result-summary"></div>
+          <div class="export-actions">
+            <button id="exportJson" class="small-button" type="button">JSON ↓</button>
+            <button id="exportCsv" class="small-button" type="button">CSV ↓</button>
+          </div>
+        </div>
+      </div>
+      <div id="results" class="results-grid"></div>
+      <div class="review-footer">
+        <p><strong>Décision du chercheur</strong><br>Confirmez ou corrigez les verdicts avant de les utiliser.</p>
+        <button id="saveReview" class="review-button" type="button">Enregistrer la revue</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Données publiques · Make it Green! · Infra4NextGen</span>
+    <span>Un verdict est une aide à la décision, pas une décision méthodologique.</span>
+  </footer>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
+

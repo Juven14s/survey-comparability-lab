@@ -1,0 +1,48 @@
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      LLM_BASE_URL: http://llm:8080/v1
+      LLM_MODEL: ${QWEN_HF_MODEL:-Qwen/Qwen2.5-3B-Instruct-GGUF:Q4_K_M}
+      PAIRS_PATH: /app/data/processed/pairs.jsonl
+      LLM_CACHE_PATH: /app/.cache/llm_responses.sqlite3
+      LLM_FEW_SHOT: "1"
+      REVIEWS_PATH: /app/data/derived/reviews.jsonl
+    volumes:
+      - inference-cache:/app/.cache
+      - review-data:/app/data/derived
+    depends_on:
+      llm:
+        condition: service_healthy
+
+  llm:
+    image: ${LLAMA_CPP_IMAGE:-ghcr.io/ggml-org/llama.cpp@sha256:ae28f5c2046de51dfd00c9116a36fe44b5e8703ef730d0aea69082781eecb1f7}
+    ports:
+      - "127.0.0.1:8080:8080"
+    command:
+      - -hf
+      - ${QWEN_HF_MODEL:-Qwen/Qwen2.5-3B-Instruct-GGUF:Q4_K_M}
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - --ctx-size
+      - "4096"
+      - --temp
+      - "0"
+    volumes:
+      - llama-cache:/root/.cache
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 30
+      start_period: 90s
+
+volumes:
+  llama-cache:
+  inference-cache:
+  review-data:
+
